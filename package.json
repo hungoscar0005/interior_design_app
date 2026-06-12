@@ -1,0 +1,10 @@
+{
+  "name": "interior-design-app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "居研所 HomeLab — 純靜態室內設計規劃工具（three.js 已 vendor 至 vendor/，無需 npm install）",
+  "scripts": {
+    "dev": "python -m http.server 5173"
+  }
+}

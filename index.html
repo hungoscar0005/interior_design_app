@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>居研所 HomeLab — 室內設計規劃工具</title>
+  <link rel="stylesheet" href="./src/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- 頂部列 -->
+    <header id="topbar">
+      <div class="brand">居研所 <span>HomeLab</span></div>
+      <div class="view-switch">
+        <button id="btn-view-2d" class="active">2D 平面</button>
+        <button id="btn-view-3d">3D 空間</button>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-undo" title="復原 (Ctrl+Z)">↩ 復原</button>
+        <button id="btn-ai" class="accent">✦ AI 風格佈置</button>
+        <button id="btn-bom">▤ 預算估算</button>
+        <button id="btn-snapshot" class="hidden-2d">📷 輸出效果圖</button>
+        <button id="btn-save">儲存</button>
+        <button id="btn-export">匯出</button>
+        <button id="btn-import">匯入</button>
+      </div>
+    </header>
+
+    <div id="workspace">
+      <!-- 左側工具列（2D） -->
+      <aside id="toolbar">
+        <button data-tool="select" class="tool active" title="選取 / 移動 (V)"><span>⬚</span>選取</button>
+        <button data-tool="wall" class="tool" title="繪製牆面 (W)"><span>▬</span>牆面</button>
+        <button data-tool="door" class="tool" title="放置門 (D)"><span>◞</span>門</button>
+        <button data-tool="window" class="tool" title="放置窗 (N)"><span>▭</span>窗</button>
+        <button data-tool="column" class="tool" title="放置樑柱 (C)"><span>▣</span>樑柱</button>
+        <button data-tool="light" class="tool" title="放置燈具 (L)"><span>✺</span>燈具</button>
+        <button data-tool="measure" class="tool" title="量測距離 (M)"><span>↔</span>量測</button>
+        <hr/>
+        <button data-tool="bgmove" class="tool" title="移動底圖"><span>🖼</span>底圖</button>
+      </aside>
+
+      <!-- 中央畫布 -->
+      <main id="canvas-area">
+        <canvas id="canvas2d"></canvas>
+        <div id="viewer3d-container" class="hidden"></div>
+        <div id="hint-bar"></div>
+        <!-- 3D 控制列 -->
+        <div id="sun-panel" class="hidden">
+          <label>🕒 時刻 <input type="range" id="sun-hour" min="0" max="24" step="0.25" value="14"/> <span id="sun-hour-label">14:00</span></label>
+          <label>🧭 北方朝向 <input type="range" id="north-angle" min="0" max="359" step="1" value="0"/> <span id="north-label">0°</span></label>
+          <label><input type="checkbox" id="lights-on"/> 開啟室內燈光</label>
+        </div>
+      </main>
+
+      <!-- 右側面板 -->
+      <aside id="sidebar">
+        <div class="tabs">
+          <button data-tab="props" class="active">屬性</button>
+          <button data-tab="catalog">家具庫</button>
+          <button data-tab="finish">材質</button>
+          <button data-tab="bg">底圖</button>
+        </div>
+        <div id="tab-props" class="tab-page active">
+          <div id="props-empty" class="muted">尚未選取物件。<br/>點選畫布中的牆、門窗、家具即可編輯尺寸與屬性。</div>
+          <div id="props-form"></div>
+        </div>
+        <div id="tab-catalog" class="tab-page">
+          <input type="search" id="catalog-search" placeholder="搜尋家具…"/>
+          <div id="catalog-list"></div>
+        </div>
+        <div id="tab-finish" class="tab-page">
+          <h4>地板材質</h4>
+          <div id="floor-list" class="swatch-grid"></div>
+          <h4>牆面塗料</h4>
+          <div id="paint-list" class="swatch-grid"></div>
+        </div>
+        <div id="tab-bg" class="tab-page">
+          <p class="muted">匯入建商平面圖或手繪草圖照片，校正比例後即可沿線描繪牆面。</p>
+          <button id="bg-upload" class="block">⬆ 上傳底圖圖片</button>
+          <input type="file" id="bg-file" accept="image/*" class="hidden"/>
+          <button id="bg-calibrate" class="block">📐 比例校正（點兩點）</button>
+          <label class="block">透明度 <input type="range" id="bg-opacity" min="0" max="100" value="50"/></label>
+          <button id="bg-remove" class="block danger">✕ 移除底圖</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOM 對話框 -->
+    <dialog id="bom-dialog">
+      <h3>材料清單與預算估算</h3>
+      <div id="bom-content"></div>
+      <div class="dialog-actions"><button id="bom-close">關閉</button></div>
+    </dialog>
+
+    <!-- AI 風格對話框 -->
+    <dialog id="ai-dialog">
+      <h3>✦ AI 風格佈置</h3>
+      <p class="muted">依據目前格局，自動套用整體材質配色並生成家具配置建議。<br/>（現有家具將被取代，可按 Ctrl+Z 復原）</p>
+      <div id="ai-styles" class="style-grid"></div>
+      <div class="dialog-actions"><button id="ai-close">取消</button></div>
+    </dialog>
+
+    <input type="file" id="import-file" accept=".json" class="hidden"/>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
